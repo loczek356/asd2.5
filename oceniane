@@ -1,0 +1,167 @@
+using ASD.Graphs;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace ASD
+{
+    public class Lab10 : MarshalByRefObject
+    {
+        /// <summary>
+        /// Etap 1: Szukanie najmniejszego zbioru wierzchołków S, takiego że G - S jest lasem.
+        /// </summary>
+        /// <param name="G">Graf nieskierowany; wierzchołki = skrzyżowania, krawędzie = rury</param>
+        /// <param name="maxBudget">Górne ograniczenie na rozmiar szukanego rozwiązania</param>
+        /// <param name="S">Najmniejsza tablica wierzchołków S taka, że G - S jest lasem</param>
+        /// <returns>Rozmiar najmniejszego zbioru S</returns>
+        public int Stage1(Graph G, int maxBudget, out int[] S)
+        {
+            Graph<int> g = new Graph<int>(G.VertexCount, G.Representation);
+
+            for (int i = 0; i < G.VertexCount; i++)
+            {
+                foreach (var nei in G.OutNeighbors(i))
+                {
+                    g.AddEdge(i, nei, -1);
+                }
+            }
+
+
+            bool[] safe = new bool[G.VertexCount];
+            for (int i = 0; i < G.VertexCount; i++)
+            {
+                safe[i] = false;
+            }
+
+            S = null;
+            return Rec(G, g, 0, safe);
+        }
+
+        private int Rec(Graph G, Graph<int> g, int delCount, bool[] safe)
+        {
+            // int[] cycle = Paths.NegativeCycle(g);
+            bool yes = false;
+
+            List<int> cycle = new List<int>();
+
+            int n = G.VertexCount;
+            bool[] visited = new bool[n];
+            for (int i = 0; i < n; i++)
+            {
+                visited[i] = false;
+            }
+
+            for (int i = 0; i < n; i++)
+            {
+                if (visited[i] == false)
+                {
+                    yes = IsCycle(g, visited, i, cycle, -1);
+                    // if (yes)
+                    // {
+                    //     break;
+                    // }
+                }
+            }
+            // cycle.
+
+            if (yes == false)
+            {
+                return delCount;
+            }
+
+
+            // if (cycle == null)
+            // {
+            //     return delCount;
+            // }
+
+            // int max = -1;
+            int min = 1000000;
+            foreach (var ver in cycle)
+            {
+                // if (g.Degree(ver) > max)
+                // {
+                //     max = ver;
+                // }
+                if (safe[ver] == true)
+                {
+                    continue;
+                }
+
+                foreach (var nei in g.OutNeighbors(ver))
+                {
+                    g.RemoveEdge(ver, nei);
+                }
+
+                int val = Rec(G, g, delCount + 1, safe);
+                if (val < min)
+                {
+                    min = val;
+                }
+
+                foreach (var nei in G.OutNeighbors(ver))
+                {
+                    g.AddEdge(ver, nei, -1);
+                }
+
+                safe[ver] = true;
+            }
+
+            return min;
+
+            // foreach (var nei in g.OutNeighbors(max))
+            // {
+            //     g.RemoveEdge(max, nei);
+            //     // g.RemoveEdge(nei, max);
+            //     
+            // }
+            //
+            // return Rec(G, g,delCount+1);
+        }
+
+        private bool IsCycle(Graph<int> g, bool[] visited, int current, List<int> cycle, int last)
+        {
+            if (visited[current] == true)
+            {
+                // cycle.Add(current);
+                return true;
+            }
+
+            visited[current] = true;
+
+            foreach (var edge in g.OutEdges(current))
+            {
+                if (edge.To == last)
+                {
+                    continue;
+                }
+
+                if (IsCycle(g, visited, edge.To, cycle, current))
+                {
+                    if (cycle.Contains(current) == false)
+                    {
+                        cycle.Add(current);
+                    }
+
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Etap 2: Szukanie zbioru wierzchołków S, takiego że G - S jest lasem, o minimalnym łącznym koszcie.
+        /// </summary>
+        /// <param name="G">Graf nieskierowany; wierzchołki = skrzyżowania, krawędzie = rury</param>
+        /// <param name="cost">Koszt montażu zaworu w każdym wierzchołku (cost[v] >= 0)</param>
+        /// <param name="maxBudget">Górne ograniczenie kosztu szukanego rozwiązania</param>
+        /// <param name="S">Tablica wierzchołków S o minimalnym łącznym koszcie, taka że G - S jest lasem</param>
+        /// <returns>Suma kosztów montażu zaworów w wierzchołkach z S</returns>
+        public int Stage2(Graph G, int[] cost, int maxBudget, out int[] S)
+        {
+            S = null;
+            return -1;
+        }
+    }
+}
